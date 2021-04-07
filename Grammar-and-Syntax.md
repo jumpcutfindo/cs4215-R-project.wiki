@@ -6,5 +6,5 @@ A program in our joRdan interpretation, defined Backus-Naur Form, is as follows:
 - Return functions are only allowed in the bodies of functions
 - Break and next functions are only allowed in loop bodies
 - Our parser technically requires semicolons to terminate expressions, though single expressions entered in the REPL will be able to be parsed correctly with only an error logged in the console.
-- Strings accept unicode escape sequences, however, since we use Javascript's underlying JSON parsing facilities joRdan strings must be surrounded by double quotes "".
+- Strings accept unicode escape sequences, however, since we use JavaScript's underlying JSON parsing facilities joRdan strings must be surrounded by double quotes "".
 - Various number formats are supported, including hexadecimal (0xAF) and scientific notation (1E-10)
