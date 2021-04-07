@@ -9,6 +9,10 @@ R is also a homoiconic language where function calls and entire programs are R o
 This repository's wiki will describe the implementation details of our R implementation, known as **joRdan**. Note that while this implementation attempts to be as faithful as possible to the original implementation, we have taken some liberties as to our implementation due to time constraints on the project.
 
 Here are some notable differences from R that joRdan has:
+- Lack of statistical functionalities
+  - joRdan does not have random numbers, probability distributions or statistical aggregate functionalities.
+- Lack of advanced types
+  - joRdan does not have an implementation for factors, data frames, matrices and arrays.
 - No copy-on-modify semantics
   - Instead of following R's convention of copying objects, which allows multiple references to a particular object until it has been modified, we copy the object every time it is modified.
 - No generational garbage collection and reference counting
