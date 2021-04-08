@@ -41,6 +41,8 @@ Here are some notable differences from R that **joRdan** has:
 
 The following is meant to be a guide to the joRdan codebase structure and architecture. This hopefully will be useful for contributors to quickly understand how the interpreter works and where key functionalities are implemented.
 
+## Repo Structure
+
 joRdan's project structure is closely modelled after that of the GNU R repository found [here](https://svn.r-project.org/R/trunk/src/). The main source code is found in [src](https://github.com/jumpcutfindo/cs4215-R-project/tree/main/src), which has the following structure:
 
 ```
@@ -78,3 +80,30 @@ This largely is copied from the R trunk repository with a few minor differences:
 * our entry points are directly under src/ for no real reason, but it is closer to index.html (our frontend) which is in the toplevel
 * tests are in a separate directory (same level as src) in R, but we have them here since we run our tests in Typescript and co-locating them is once again more convenient
 * R's parser and grammar are in main/ itself whereas we separate ours as it is generated and many generated files are unimportant for our interpreter
+
+## Core Data Representation
+
+All types used in joRdan are declared in [`main/types.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/types.ts). joRdan has a unified data representation for both code and data (being "homoiconic") thus joRdan has only a single union type, `RValue`, which encompasses all types including typical user-level `Int` and `Logical`, and language constructs like `Name` (symbols) and `Language` (function applications). 
+
+A brief summary of the types:
+
+* `Nil` - The NULL value, denoting the empty value as well as empty list. Exists as a single global value
+* `PairList` - A list made of cons cells holding key-RValue pairs. Used extensively as a data structure in joRdan internals such as for formal arguments of a function or to represent arguments of a function call (`Language` objects - see below)
+* `Name` - symbols in the language which are variable bindings. Each unique symbol is shared globally via a global Symbol table.
+* `List` - A more efficient list of RValues, containing an array of RValues mainly used at the R level
+* `Logical`, `Int`, `Real`, `Character` - Vector primitives. Note that in R, all these types can contain missing data represented as NA, which we express using `null` in joRdan. Furthermore joRdan being written in Typescript we only have a single number type which is used for both `Int` and `Real`. The inclusion of null forces us to use boxed arrays instead of the more efficient TypeArrays.
+* `Env` - The type of Environments, which are `Name`-`RValue` mappings in which we evaluate joRdan programs.
+* `Builtin`, `Special`, `Closure` - Function types (more details [TODO]())
+* `Prom` - Promise objects used to implement lazy function argument evaluation (more details [TODO]())
+* `DotDotDot` - A special type also related to function evaluation. Uses the same Linked list implementation as `PairList`s
+* `Language` - Function calls, represented as `PairList`s with the first element being the function and the subsequent being arguments.
+* `Expression` - A `List` of RValues being the result of parsing joRdan programs.
+
+In addition to `main/types.ts` we have [`main/values.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/values.ts) which exposes constructors for these types, instantiates a few global values such as `RNull` (singleton NULL value), `R_MissingArg` and `R_UnboundValue`, the Base, Empty and Global environments (more details [TODO]()), and the global symbol table alluded to earlier which all symbols are installed to.
+
+## Execution flow
+
+When the user loads the webpage the following setup happens:
+
+<img src="https://user-images.githubusercontent.com/28252911/114063630-69752500-98cb-11eb-90aa-31b1a99f47cf.png" width="700">
+
