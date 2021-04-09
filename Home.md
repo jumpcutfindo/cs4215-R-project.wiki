@@ -89,7 +89,7 @@ A brief summary of the types:
 
 * `Nil` - The NULL value, denoting the empty value as well as empty list. Exists as a single global value
 * `PairList` - A list made of cons cells holding key-RValue pairs. Used extensively as a data structure in joRdan internals such as for formal arguments of a function or to represent arguments of a function call (`Language` objects - see below)
-* `Name` - symbols in the language which are variable bindings. Each unique symbol is shared globally via a global Symbol table.
+* `Name` - symbols in the language which are variable bindings. Each unique symbol is shared globally via a global Symbol table. `Name` objects representing language primitives, such as `if` or assignment (`<-`) also contain references to these primitive functions.
 * `List` - A more efficient list of RValues, containing an array of RValues mainly used at the R level
 * `Logical`, `Int`, `Real`, `Character` - Vector primitives. Note that in R, all these types can contain missing data represented as NA, which we express using `null` in joRdan. Furthermore joRdan being written in Typescript we only have a single number type which is used for both `Int` and `Real`. The inclusion of null forces us to use boxed arrays instead of the more efficient TypeArrays.
 * `Env` - The type of Environments, which are `Name`-`RValue` mappings in which we evaluate joRdan programs.
@@ -99,7 +99,9 @@ A brief summary of the types:
 * `Language` - Function calls, represented as `PairList`s with the first element being the function and the subsequent being arguments.
 * `Expression` - A joRdan AST. `Expression` objects are a `List` of RValues being the result of parsing joRdan programs, mostly consisting of either literal values (e.g. `Name`, `Int`, etc.) or function calls (`Language` objects)
 
-In addition to `main/types.ts` we have [`main/values.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/values.ts) which exposes constructors for these types, instantiates a few global values such as `RNull` (singleton NULL value), `R_MissingArg` and `R_UnboundValue`, the Base, Empty and Global environments (more details [TODO]()), and the global symbol table alluded to earlier which all symbols are installed to.
+In addition to our code/data representation, we also define a `PrimOp` type, a function signature which is the common interface all primitive and internal joRdan functions conform to. More details in [Initialize Primitives and Internals](#initialize-primitives-and-internals).
+
+In addition to `main/types.ts` we have [`main/values.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/values.ts) which exposes constructors for these types, instantiates a few global values such as `RNull` (singleton NULL value), `R_MissingArg` and `R_UnboundValue`, the Base, Empty and Global environments (more details at [Global Values](#global-values)), and the global symbol table alluded to earlier which all symbols are installed to.
 
 ## Execution flow
 
@@ -109,4 +111,16 @@ When the user loads the webpage the following setup happens:
 
 ### Global Values
 
-setupR() is a function exposed by [`index.ts`]((https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/index.ts). When our joRdan modules are imported, the global values are initialized, which are
+setupR() is a function exposed by [`index.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/index.ts). When our joRdan modules are imported, the global values are initialized, which are singleton constants shared throughout the interpreter. This includes the following:
+
+* RNull - the only Nil value
+* R_MissingArg - a special `Name` used to indicate missing arguments in functions or unmatched formal arguments
+* R_UnboundValue - another special `Name` used to indicate the lack of a variable binding for some symbol
+* R_EmptyEnv, R_BaseEnv, R_GlobalEnv - special environments loaded before the user can execute programs in the global environment. More details in [Environments](#environments)
+* R_LastValueSymbol - a special symbol `.Last.value` available to users to retrieve the last evaluated value.
+* R_SymbolTable - the global store of symbols. Ensures the interpreter always retrieves the same original `Name` in any context instead of constructing a new `Name`. This enables us, for example, to guarantee that the `if` symbol is always the original `if` defined in [Initialize Primitives and Internals](#initialize-primitives-and-internals) with the correct reference to the primitive function.
+
+### Initialize Primitives and Internals
+
+When setupR() is called, it calls initPrimitives() from [`main/globals.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/globals.ts). This loads all primitive symbols, with their associated functions from [this primitive table](https://github.com/jumpcutfindo/cs4215-R-project/blob/3753b27867d53281dd38a8c6d1ed4054a7490316/src/main/globals.ts#L24) and internal symbols with associated functions from [this internal table](https://github.com/jumpcutfindo/cs4215-R-project/blob/3753b27867d53281dd38a8c6d1ed4054a7490316/src/main/globals.ts#L174) into R_SymbolTable, together with some additional metadata, such as the arity of these functions as well as whether they cause their evaluation results to be printed out at the REPL.
+
