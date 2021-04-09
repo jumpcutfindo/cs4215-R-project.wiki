@@ -107,7 +107,7 @@ In addition to `main/types.ts` we have [`main/values.ts`](https://github.com/jum
 
 When the user loads the webpage the following setup happens:
 
-<img src="https://user-images.githubusercontent.com/28252911/114063630-69752500-98cb-11eb-90aa-31b1a99f47cf.png" width="700">
+<img src="https://user-images.githubusercontent.com/28252911/114131360-15068f80-9935-11eb-8d9c-c93761a8b844.png" width="800">
 
 ### Global Values
 
@@ -128,3 +128,13 @@ When setupR() is called, it calls initPrimitives() from [`main/globals.ts`](http
 
 ### Load Base R library
 
+In addition to the primitive and internal functions written in C, R has an extensive base library that is loaded before any other R code and before the user session starts. This base library contains wrapper functions for internal functions as well as many utilities written in R itself. In R, to speed up the loading process, these base libraries are already evaluated and compressed into a binary format which can be quickly loaded at startup. 
+
+In joRdan we can emulate this base library via a Typescript file, `library/base.R.ts`, which exports a single string containing our base R library code. This library code is then evaluated at startup in the [base environment](#environments) so these functions are available to the user.
+
+The current joRdan base library is extremely minimal, being more of a proof of concept that this method of loading base libraries at startup works. Building on the base library is as simple as adding more function definitions to `library/base.R.ts`.
+
+
+## Read-Eval-Print Loop
+
+<img src="https://user-images.githubusercontent.com/28252911/114131382-1d5eca80-9935-11eb-8e5d-2a3b6d7cdd4b.png" width=700>
