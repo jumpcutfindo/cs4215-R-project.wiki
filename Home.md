@@ -97,7 +97,7 @@ A brief summary of the types:
 * `Prom` - Promise objects used to implement lazy function argument evaluation (more details [TODO]())
 * `DotDotDot` - A special type also related to function evaluation. Uses the same Linked list implementation as `PairList`s
 * `Language` - Function calls, represented as `PairList`s with the first element being the function and the subsequent being arguments.
-* `Expression` - A `List` of RValues being the result of parsing joRdan programs.
+* `Expression` - A joRdan AST. `Expression` objects are a `List` of RValues being the result of parsing joRdan programs, mostly consisting of either literal values (e.g. `Name`, `Int`, etc.) or function calls (`Language` objects)
 
 In addition to `main/types.ts` we have [`main/values.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/values.ts) which exposes constructors for these types, instantiates a few global values such as `RNull` (singleton NULL value), `R_MissingArg` and `R_UnboundValue`, the Base, Empty and Global environments (more details [TODO]()), and the global symbol table alluded to earlier which all symbols are installed to.
 
@@ -107,3 +107,6 @@ When the user loads the webpage the following setup happens:
 
 <img src="https://user-images.githubusercontent.com/28252911/114063630-69752500-98cb-11eb-90aa-31b1a99f47cf.png" width="700">
 
+### Global Values
+
+setupR() is a function exposed by [`index.ts`]((https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/index.ts). When our joRdan modules are imported, the global values are initialized, which are
