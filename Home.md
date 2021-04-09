@@ -116,7 +116,7 @@ setupR() is a function exposed by [`index.ts`](https://github.com/jumpcutfindo/c
 * RNull - the only Nil value
 * R_MissingArg - a special `Name` used to indicate missing arguments in functions or unmatched formal arguments
 * R_UnboundValue - another special `Name` used to indicate the lack of a variable binding for some symbol
-* R_EmptyEnv, R_BaseEnv, R_GlobalEnv - special environments loaded before the user can execute programs in the global environment. More details in [Environments](#environments)
+* R_EmptyEnv, R_BaseEnv, R_GlobalEnv - special environments loaded before the user can execute programs in the global environment. More details in [Environments](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Environments)
 * R_LastValueSymbol - a special symbol `.Last.value` available to users to retrieve the last evaluated value.
 * R_SymbolTable - the global store of symbols. Ensures the interpreter always retrieves the same original `Name` in any context instead of constructing a new `Name`. This enables us, for example, to guarantee that the `if` symbol is always the original `if` defined in [Initialize Primitives and Internals](#initialize-primitives-and-internals) with the correct reference to the primitive function.
 
@@ -130,7 +130,7 @@ When setupR() is called, it calls initPrimitives() from [`main/globals.ts`](http
 
 In addition to the primitive and internal functions written in C, R has an extensive base library that is loaded before any other R code and before the user session starts. This base library contains wrapper functions for internal functions as well as many utilities written in R itself. In R, to speed up the loading process, these base libraries are already evaluated and compressed into a binary format which can be quickly loaded at startup. 
 
-In joRdan we can emulate this base library via a Typescript file, `library/base.R.ts`, which exports a single string containing our base R library code. This library code is then evaluated at startup in the [base environment](#environments) so these functions are available to the user.
+In joRdan we can emulate this base library via a Typescript file, `library/base.R.ts`, which exports a single string containing our base R library code. This library code is then evaluated at startup in the [base environment](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Environments) so these functions are available to the user.
 
 The current joRdan base library is extremely minimal, being more of a proof of concept that this method of loading base libraries at startup works. Building on the base library is as simple as adding more function definitions to `library/base.R.ts`.
 
