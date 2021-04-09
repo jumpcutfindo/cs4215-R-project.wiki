@@ -1,0 +1,29 @@
+This page will describe our current implementation of joRdan. Note that while this implementation attempts to be as faithful as possible to the original implementation, we have taken some liberties as to our implementation due to time constraints on the project.
+
+During the course of the project, we have implemented the following features of R:
+### Evaluation semantics
+- **joRdan** parses user input into expression objects that are evaluated to produce output
+### Vectorised objects and operations
+- **joRdan** boasts the same capabilities as R's vectorised functions, with most vectorised primitives for logical, numeric, integer and character data implemented
+### R's Primitives and Internals system
+- Similar to R, joRdan holds a Primitives and Internals table that maps different function names to their corresponding JavaScript functions in their respective modules
+- The table is also able to specify the different properties of the functions
+### Warning, errors and printing
+- **joRdan** is able to print output in the same way as R:
+  - Warnings are collected and printed at the end of evaluation
+  - Errors will stop evaluation if they are thrown
+  - Output is formatted in a way similar to R
+### Extendable base libraries
+- **joRdan** has enough features implemented at this point to be able to add in more of R's base libraries as required
+
+
+# Differences from R
+Here are some notable differences from R that **joRdan** has:
+### Lack of statistical functionalities
+- joRdan does not have random numbers, probability distributions or statistical aggregate functionalities.
+### Lack of advanced types
+- joRdan does not have an implementation for factors, data frames, matrices and arrays.
+### No copy-on-modify semantics
+- Instead of following R's convention of copying objects, which allows multiple references to a particular object until it has been modified, we copy the object every time it is modified.
+### No generational garbage collection and reference counting
+- We leave it up to JavaScript's garbage collector to handle any unused objects remaining in memory.
