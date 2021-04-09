@@ -1,5 +1,8 @@
-# joRdan Primitive and Internals
+# Setting up the tables
 When `setupR()` is called, it calls `initPrimitives()` from [main/globals.ts](https://github.com/jumpcutfindo/cs4215-R-project/blob/3753b27867d53281dd38a8c6d1ed4054a7490316/src/main/globals.ts). This loads all primitive symbols, with their associated functions from this primitive table and internal symbols with associated functions from this internal table into `R_SymbolTable`, together with some additional metadata, such as the arity of these functions as well as whether they cause their evaluation results to be printed out at the REPL.
+
+# Evaluation
+After parsing, the evaluator will attempt to find the specified Primitive / Internal that was installed in `R_SymbolTable`. 
 
 # Structure of Primitives and Internals
 Each primitive is created via the [`primitiveSymbol()`](https://github.com/jumpcutfindo/cs4215-R-project/blob/3753b27867d53281dd38a8c6d1ed4054a7490316/src/main/globals.ts#L221) function in main/globals.ts. Each Internal is created via the [`internalSymbol()`](https://github.com/jumpcutfindo/cs4215-R-project/blob/3753b27867d53281dd38a8c6d1ed4054a7490316/src/main/globals.ts#L196) function in main/globals.ts. These functions takes in the following parameters:
@@ -19,5 +22,3 @@ Each primitive is created via the [`primitiveSymbol()`](https://github.com/jumpc
     - `Vis.OnMut` - print output (but allow joRdan to adjust this)
   - `arity` - indicates the arity of the function. The `do_...` function can check the arity by using [`checkArity()`](https://github.com/jumpcutfindo/cs4215-R-project/blob/3753b27867d53281dd38a8c6d1ed4054a7490316/src/main/util.ts#L278).
   - `variant` - indicates the variant of the function to be used. This uses an enum as defined in the relevant module where the `do_...` function has been implemented.
-
-# Structure of Internals
