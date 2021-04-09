@@ -124,3 +124,7 @@ setupR() is a function exposed by [`index.ts`](https://github.com/jumpcutfindo/c
 
 When setupR() is called, it calls initPrimitives() from [`main/globals.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/globals.ts). This loads all primitive symbols, with their associated functions from [this primitive table](https://github.com/jumpcutfindo/cs4215-R-project/blob/3753b27867d53281dd38a8c6d1ed4054a7490316/src/main/globals.ts#L24) and internal symbols with associated functions from [this internal table](https://github.com/jumpcutfindo/cs4215-R-project/blob/3753b27867d53281dd38a8c6d1ed4054a7490316/src/main/globals.ts#L174) into R_SymbolTable, together with some additional metadata, such as the arity of these functions as well as whether they cause their evaluation results to be printed out at the REPL.
 
+...
+
+### Load Base R library
+
