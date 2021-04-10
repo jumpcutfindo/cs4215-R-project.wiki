@@ -1,5 +1,3 @@
-## Core Data Representation
-
 All types used in joRdan are declared in [`main/types.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/types.ts). joRdan has a unified data representation for both code and data (being "homoiconic") thus joRdan has only a single union type, `RValue`, which encompasses all types including typical user-level `Int` and `Logical`, and language constructs like `Name` (symbols) and `Language` (function applications). 
 
 A brief summary of the types:
