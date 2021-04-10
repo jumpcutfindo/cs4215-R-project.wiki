@@ -31,7 +31,7 @@ x <- 1;
 
 The following features are not fully implemented in joRdan yet.
 
-## First Class Environments
+# First Class Environments
 
 In R environments are regular values that can be passed to functions and assigned to. They behave similar to named lists whereby one can directly assign values to them, e.g.
 
@@ -43,7 +43,7 @@ In R environments are regular values that can be passed to functions and assigne
 and one can create new environments, modify environments of functions and more.
 In joRdan we are capable of exposing our internal `Env` type to users, however we lack joRdan-level functions to allow users to manipulate them due to the small scope of primitives we have implemented.
 
-## Attaching environments to Search path
+# Attaching environments to Search path
 
 In R, one imports packages via the `library` function. This function loads the environment containing the package definitions and then calls `attach`, an internal function which modifies the search path as follows:
 
