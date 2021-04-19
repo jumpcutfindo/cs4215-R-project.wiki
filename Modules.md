@@ -3,7 +3,7 @@ A variety of modules (dervied from GNU R) have been implemented in joRdan.
 - These modules also contain any relevant functions that can be used throughout the other modules in the system.
 - These modules are all under the `src/main` directory of the project repo.
 
-# Modules
+# Module Reference
 | Module        | Description   |
 |:--------------|:--------------|
 | `arithmetic.ts` | Handles the arithmetic (unary & binary operators) and mathematical primitives (trigo, log etc.) of joRdan. Largely wrappers for underlying Typescript functions, but handles vectorization, recycling, NA handling, etc. Contains utility functions and the main exported primops (`export const do_...`)  |
