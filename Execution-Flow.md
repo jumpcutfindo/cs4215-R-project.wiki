@@ -8,9 +8,9 @@ When the user loads the webpage the following setup happens:
 setupR() is a function exposed by [`index.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/index.ts). When our joRdan modules are imported, the global values are initialized, which are singleton constants shared throughout the interpreter. This includes the following:
 
 * RNull - the only Nil value
-* R_MissingArg - a special `Name` used to indicate missing arguments in functions or unmatched formal arguments
-* R_UnboundValue - another special `Name` used to indicate the lack of a variable binding for some symbol
-* R_EmptyEnv, R_BaseEnv, R_GlobalEnv - special environments loaded before the user can execute programs in the global environment. More details in [Environments](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Environments)
+* R_MissingArg - a special `Name` used to indicate missing arguments in functions or unmatched formal arguments.
+* R_UnboundValue - another special `Name` used to indicate the lack of a variable binding for some symbol.
+* R_EmptyEnv, R_BaseEnv, R_GlobalEnv - special environments loaded before the user can execute programs in the global environment. More details in [Environments](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Environments).
 * R_LastValueSymbol - a special symbol `.Last.value` available to users to retrieve the last evaluated value.
 * R_SymbolTable - the global store of symbols. Ensures the interpreter always retrieves the same original `Name` in any context instead of constructing a new `Name`. This enables us, for example, to guarantee that the `if` symbol is always the original `if` defined in [Initialize Primitives and Internals](#initialize-primitives-and-internals) with the correct reference to the primitive function.
 
