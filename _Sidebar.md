@@ -1,7 +1,7 @@
-[Home](https://github.com/jumpcutfindo/cs4215-R-project/wiki)
+- [Home](https://github.com/jumpcutfindo/cs4215-R-project/wiki)
 
-[Introduction to joRdan](https://github.com/jumpcutfindo/cs4215-R-project/wiki/joRdan)
+- [Introduction to joRdan](https://github.com/jumpcutfindo/cs4215-R-project/wiki/joRdan)
 
-[Repo Structure](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Repo-Structure)
+- [Repo Structure](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Repo-Structure)
 
-[Core Data Representation](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Core-Data-Representation)
+- [Core Data Representation](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Core-Data-Representation)
