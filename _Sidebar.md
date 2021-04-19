@@ -2,4 +2,6 @@
 - [Introduction to joRdan](https://github.com/jumpcutfindo/cs4215-R-project/wiki/joRdan)
 - [Repo Structure](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Repo-Structure)
 - [Core Data Representation](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Core-Data-Representation)
+- [Execution Flow](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Execution-Flow)
 - [Environments](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Environments)
+- [Modules](https://github.com/jumpcutfindo/cs4215-R-project/wiki/Modules)
