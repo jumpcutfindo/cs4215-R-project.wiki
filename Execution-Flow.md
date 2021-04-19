@@ -1,8 +1,9 @@
+## Overview
 When the user loads the webpage the following setup happens:
 
 <img src="https://user-images.githubusercontent.com/28252911/114131360-15068f80-9935-11eb-8d9c-c93761a8b844.png" width="800">
 
-## Global Values
+### Global Values
 
 setupR() is a function exposed by [`index.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/index.ts). When our joRdan modules are imported, the global values are initialized, which are singleton constants shared throughout the interpreter. This includes the following:
 
@@ -40,7 +41,7 @@ Each primitive is created via the [`primitiveSymbol()`](https://github.com/jumpc
   - `variant` - indicates the variant of the function to be used. This uses an enum as defined in the relevant module where the `do_...` function has been implemented.
 
 
-## Load Base R library
+### Load Base R library
 
 In addition to the primitive and internal functions written in C, R has an extensive base library that is loaded before any other R code and before the user session starts. This base library contains wrapper functions for internal functions as well as many utilities written in R itself. In R, to speed up the loading process, these base libraries are already evaluated and compressed into a binary format which can be quickly loaded at startup. 
 
