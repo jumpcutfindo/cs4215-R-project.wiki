@@ -13,7 +13,8 @@ The base environment is the toplevel environment in any running R session. It co
 The base environment is special in that variables in the base environment can be bound to values in 2 ways - within the frame as a `Name => RValue` mapping, or directly bound to the `Name` itself (implemented as a field within the `Name` object). Direct bindings to `Name` objects are used for primitive bindings so the original definition is always retrievable (via the `.Primitive` primitive) and not overwritten in some assignment, e.g. if one assigns to `if` in the base environment like 
 
 ```R
-`if` <<- function(condition, iftrue, iffalse) { iftrue };
+# Changing `if` to always evaluate to the consequent
+`if` <<- function(condition, iftrue, iffalse) iftrue;
 ```
 
 The global symbol table ensures `Name` objects always refer to the same object, i.e. the `if` symbol always refers to the same unique `Name` defined at the program startup, thus the primitive functions are always accessible.
