@@ -10,6 +10,14 @@ The empty environment is a placeholder environment, functioning as a parent for 
 
 The base environment is the toplevel environment in any running R session. It contains core language construct definitions such as control flow (`if`, `for`, `while`, etc.), assignments (`<-` and `<<-`), function definition and more. The parent of the base environment is the empty environment.
 
+The base environment is special in that variables in the base environment can be bound to values in 2 ways - within the frame as a `Name => RValue` mapping, or directly bound to the `Name` itself (implemented as a field within the `Name` object). Direct bindings to `Name` objects are used for primitive bindings so the original definition is always retrievable (via the `.Primitive` primitive) and not overwritten in some assignment, e.g. if one assigns to `if` in the base environment like 
+
+```R
+`if` <<- function(condition, iftrue, iffalse) { iftrue };
+```
+
+The global symbol table ensures `Name` objects always refer to the same object, i.e. the `if` symbol always refers to the same unique `Name` defined at the program startup, thus the primitive functions are always accessible.
+
 ### Global Environment
 
 The user's workspace which is initially empty. User programs are evaluated in the Global Environment, thus regular assignments, e.g. `x <- 1` will create bindings in the Global Environment. The parent of the global environment is the base environment, allowing user programs to access functions and variables defined in base.
