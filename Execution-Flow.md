@@ -61,7 +61,7 @@ Another thing to note is joRdan's AST is not a separate data structure, but is a
 
 ### Evaluation
 
-All joRdan expressions are evaluated in the context of the Global Environment. The implementation of evaluation is in the [`Reval`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/eval.ts#L19) function.
+All joRdan expressions are evaluated in the context of the Global Environment. The implementation of evaluation is in the [`Reval`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/eval.ts#L19) function. 
 
 #### Evaluation Context
 
@@ -73,4 +73,32 @@ Since `Reval` may be called multiple times during evaluation of a single express
   * In warning reporting from internal functions such as type coercions, the [`warn`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/error.ts#L25) function obtains the information of the currently evaluating function to give detailed reports.
   * In implementing generic functions via the `UseMethod` primitive, implemented in [`main/generics.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/generics.ts#L69), the method dispatched to needs to replace the original closure that was called (the generic function), with same arguments and in the same environment. Thus the CallStack is searched for the parent closure at the time when `UseMethod` is called.
 
+At the beginning of an evaluation, `R_Visible` is set to `On`, the default. Most value types (integers, doubles, characters, logicals, environments, expressions, lists, pairlists, function types, NULL) evaluate to themselves and simply return as such, hence the value is printed out. The remaining object types, `Name`, `Language` and `Promise` have different evaluation schemes.
+
+#### Evaluating `Promise` objects
+
+`Promises` contain the environment they are supposed to be evaluated in, as well as the expression they are supposed to evaluate from. The [`forcePromise`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/promise.ts) function simply updates the pending promises information in the global `EvalContext` (erroring if a cycle has been detected) and then evaluates the promise in the promise environment.
+
+#### Evaluating `Name` objects
+
+`Name`s are simply bindings to values which could be in the current environment, or any parent environments until the base environment. Evaluating a name simply involves searching each environment, then its parent, in [`findVar`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/envir.ts#L53) until the empty environment is reached, which errors if `findVar` returns `R_UnboundValue`, a sentinel value indicating no binding to this symbol. The bound RValue could be a promise, thus a `forcePromise` is called on the bound value before returning.
+
+An exception to this mechanism are the special names of the form `..n` where n is an integer. These are special variables not assigned to, but can be used within functions with `...` (dotdotdot) parameters, to refer to the nth value within this `...` list of arguments.
+
+#### Evaluating function calls
+
+In a function call the function itself must first be evaluated. Primitive Operations (builtin or specials) have underlying functions with the common signature `(call, op, args, env) => RValue`. Builtins first evaluate all their arguments before calling this function while Special functions do not, and both types of functions set the visibility according to the property of the function (refer to `main/globals.ts` for the reference to all the primitive functions and their visibilities). Most of the remaining modules in the repository are dedicated to implementing various language features exposed in joRdan as these primitive operations.
+
+On the other hand joRdan-defined closures are evaluated differently:
+1. The arguments are wrapped into promises (capturing the current evaluation environment)
+2. The arguments are matched with the closure formals (the algorithm is found in [`main/match.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/match.ts#L23)
+3. A new environment is created for function execution with these arguments and additional supplied variables (for generic functions, more explained later at [Evaluating Generics](#evaluating-generics)
+4. The function body is evaluated in the new environment
+
+The following are a few special types of functions that are handled in a special way
+
+#### Evaluating Internals/Primitives
+#### Evaluating Return/Break/Next
+#### Evaluating Replacement functions
+#### Evaluating Generics
 
