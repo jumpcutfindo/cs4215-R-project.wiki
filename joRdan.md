@@ -25,6 +25,7 @@ Here are some notable differences from R that **joRdan** has:
 ### Lack of advanced types
 - joRdan does not have an implementation for factors, data frames, matrices and arrays.
 ### No copy-on-modify semantics
-- Instead of following R's convention of copying objects, which allows multiple references to a particular object until it has been modified, we copy the object every time it is modified.
+- Instead of following R's convention of copying objects, which allows multiple references to a particular object until it has been modified, and can modify objects in place (no copy needed) if there are no additional references to it, our primitive system always copies objects when modified.
+
 ### No generational garbage collection and reference counting
 - We leave it up to JavaScript's garbage collector to handle any unused objects remaining in memory.
