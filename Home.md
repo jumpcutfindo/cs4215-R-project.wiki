@@ -7,7 +7,7 @@ R is also a homoiconic language where function calls and entire programs are R o
 
 The purpose of this wiki is to explain how certain types of expressions evaluate in joRdan, and general ideas of how these things are implemented, to aid the reader in understanding the codebase and figuring out the purpose of each module and each function. 
 
-Note that this code base, aiming to follow the R implementation as faithfully as possible, also follows R's naming conventions and module structure, thus being unintuitive at times, with the tradeoff being the ease of referencing the original implementation for comparison.
+Note that this code base, aiming to follow the R implementation as faithfully as possible, also follows R's naming conventions and module structure, thus being unintuitive at times, with the tradeoff being the ease of referencing the original implementation for comparison. The original R implementation source code can be found [here](https://svn.r-project.org/R/trunk/src/).
 
 # Getting Started
 
