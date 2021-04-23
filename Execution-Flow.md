@@ -98,7 +98,109 @@ On the other hand joRdan-defined closures are evaluated differently:
 The following are a few special types of functions that are handled in a special way
 
 #### Evaluating Internals/Primitives
+
+Internals and Primitives are Typescript functions with type `PrimOp` (defined [here](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/types.ts#L150)) named following the GNU R C implementation's `do_...` convention. For example the `if` expression is implemented in the function [`do_if`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/eval.ts#L170).
+
+Internals and Primitives are implemented as the largely similar `Builtin` and `Special` types, which only differ by how they evaluate their arguments. `Builtin` objects evaluate their arguments first, while `Special` objects do not evaluate their arguments.
+
+Primitives are directly bound to variables in joRdan's base environment, and are thus accessible and called directly. For example, given a program 
+
+```R
+x <- "a string";
+```
+
+1. The program is parsed as `"<-"(x, "a string")`, a call to the `"<-"` function with arguments `x` and `"a string"`
+2. The function definition of `"<-"` is looked up, eventually finding the `Special` object (the primitive) `"<-"` is bound to in the base environment. The `Special` object has a reference to the Typescript function [`do_set`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/eval.ts#L423) which implements assignment, stored in the field `jsFunc`
+3. `do_set` is directly applied to the arguments in [this line](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/eval.ts#L72) in `Reval`
+
+On the other hand, Internal functions are stored on the `internal` field in the `Name` objects which is not directly accessible from joRdan. The function call must be wrapped in a call to the special primitive `.Internal`, e.g. to access the internal `tolower` function one must call it like 
+
+```R
+.Internal(tolower(x));
+```
+Instead of 
+```R
+tolower(x); # attempts to find a tolower function defined in joRdan or a primitive in the base environment instead
+```
+The internal primitive then accesses the `internal` field of the `tolower` `Name` object, which contains the `do_tolower` Typescript function and then calls this function here in the [`.Internal`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/globals.ts#L276) implementation, `do_internal`.
+
+Something notable here as well is how both toupper and tolower internal functions actually call the same primitive `do_tolower` (reference [here](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/globals.ts#L183-L184)). They are distinguished by the `variant` specified (`CHAR_OPTYPE.UPPER` vs `CHAR_OPTYPE.LOWER`), which is checked in the implementation of `do_tolower` [here](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/character.ts#L43).
+
+To get more examples of how `.Internal` is used to access internal functions, look at the base library which largely consists of wrappers for internal functions.
+
 #### Evaluating Return/Break/Next
+
+Return, break and next are implemented in R using `longjmp`. If we were to copy the semantics of such nonlocal jumps in Typescript, we would have to use exceptions which is unintuitive. Instead we implement these using special return values [here](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/eval.ts#L222-L273) which can be checked using the predicates `isReturn`, `isBreak` and `isNext`. These are checked after each evaluation in a brace expression `{...}` ([ref](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/eval.ts#L373)), within loops and at the end of function evaluations, the return value is unwrapped.
+
 #### Evaluating Replacement functions
+
+Replacement functions are functions with names ending with `<-`, such as `names<-`. Many primitives are replacement functions, such as `[<-`, `names<-`, `$<-`, but users can easily define them by naming their functions to end with `<-` like this:
+
+```R
+`addvalue<-` <- function(x, value) {
+  x + value;
+};
+```
+The idea of replacement functions is they "modify" (hence the name "replacement") their first argument, by returning an object largely similar to it, with some part of it changed. For example, `names<-` returns a copy of its first argument, with it's `names` attribute set to the 2nd argument.  
+While replacement functions can be called normally using their actual names, e.g.
+
+```R
+x <- c(1,2,3);
+x <- `addvalue<-`(x, 2);
+x; # x is now c(3,4,5)
+```
+
+R allows users to express this pattern in a more intuitive way:
+
+```R
+x <- c(1,2,3);
+addvalue(x) <- 2;
+x; # x is now c(3,4,5)!
+```
+
+How this works is when the left hand side of an assignment is a function call (such as in `addvalue(x) <- 2;` - the left hand side is a function call `addvalue(x)`), R searches for a replacement function with that name (by appending `<-`) and then translating the call somewhat like this (somewhat because as with all things, the actual implementation in GNU R is much more complex):
+
+```R
+addvalue(x) <- 2;
+# becomes
+x <- `addvalue<-`(x, 2);
+```
+
+This is immensely useful for achieving an imperative-like syntax in a functional language where everything is a function. For example assignment within a vector uses the replacement function `[<-` which is translated like this:
+
+```R
+arr[4] <- 2;
+# becomes
+arr <- `[<-`(arr, 4, 2);
+```
+
+Thus allowing many things to be expressed succinctly with only functions. Furthermore, this transformation process is recursively applied, thus multiple replacement functions can be combined to express complex replacements easily. For example, to change the 2nd `name` of some vector `x` to "second", one can combine the `names<-` replacement function and the `[<-` replacement function like this:
+
+```R
+names(x)[2] <- "second";
+# becomes
+x <- `names<-`(x, `[<-`(names(x), 2, "second"));
+```
+which produces the correct effect of changing the 2nd element of the `names` attribute of `x`!
+
+joRdan allows similar function transformation, largely following R's implementation (with some simplifications). The functionality is implemented by the [`applydefine`](https://github.com/jumpcutfindo/cs4215-R-project/blob/7043a280474a31647e6de58b05dd9edad1df411e/src/main/eval.ts#L448) function.
+
 #### Evaluating Generics
 
+Generic functions are simply closures that call the `UseMethod` primitive. For example look at the `print` generic implemented in the base library:
+
+```R
+print <- function(x)
+{
+    UseMethod("print");
+};
+```
+The implementation of `UseMethod` (`do_usemethod`) is in [`main/generics.ts`](https://github.com/jumpcutfindo/cs4215-R-project/blob/main/src/main/generics.ts). 
+
+Methods for specific classes are implemented for this generic function simply by defining functions with the name of the generic followed by the name of the class. E.g. `print.foo` is a method for `print` implemented for objects with class `"foo"`. Generic functions can have a default implementation which is called if no method is found for any of the object's classes, e.g. `print.default`
+
+`UseMethod` dispatches on the first argument. UseMethod finds the first class in the classes of an object that has a method for this generic function, and evaluates this method in place of the original closure. This means it uses the same arguments and is evaluated in the same environment. This is achieved using the `CallStack` found in the global `EvalContext`. If no appropriate method is found it falls back to the default method, and if no default method exists an error is thrown.
+
+When calling the method, `UseMethod` also injects a few additional local variables pertaining to the current execution context - `.Generic`, `.Method` and `.Class`. These variables are all `character` objects containing information about what is the current generic function being evaluated, the method dispatched to and the classes of the dispatching object respectively.
+
+`NextMethod` is used to "inherit" behavior from other classes. Using the `.Class` variable injected by `UseMethod`, a method can call `NextMethod` to invoke the method implementation of the next class of the object with a method for this given generic function.
